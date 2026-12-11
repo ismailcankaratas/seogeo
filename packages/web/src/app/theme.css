@@ -1,0 +1,80 @@
+/* ===== seogeo web: identity tokens. Source of truth: İsmail Can Karataş personal brand
+   (ismailcankaratas.github.io · docs/kararlar.md 02/02b/02c · src/styles/global.css).
+   Canonical spec: ~/.claude/standards/marka/marka-kimligi.md. Owner decision: seogeo is DARK, built from the
+   brand's night band: navy canvas, translucent navy cards, sparing white cards, electric blue, lime highlighter. ===== */
+
+/* Fonts are vendored (OFL, see src/fonts/LICENSE-*.txt): no network fetch at build time. */
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../fonts/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../fonts/caveat-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../fonts/caveat-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Brand palette (marka-kimligi.md). seogeo runs on the DARK band language (`.night`). */
+  --night: #121858;         /* brand night blue: canvas */
+  --deep: #0a0d33;          /* darker end of the night family: page body */
+  --electric: #3f5bff;
+  --electric-2: #6e86ff;
+  --mist: #c3cdff;          /* secondary text on dark (AA on --night and --deep) */
+  --lav: #b9c4ff;
+  --phos: #d4ff3a;          /* lime highlighter: accents only */
+  --ink: #0f1117;           /* text on white cards / lime */
+  --sub: #5b6070;           /* secondary text on white cards */
+  --mute-light: #8a93b8;    /* faded half of two-tone headings on white */
+  --alarm: #ff5a4e;         /* error dot; errors are always labelled in text */
+
+  /* Dark surfaces */
+  --text: #ffffff;
+  --text-2: #c3cdff;
+  --mute: rgba(255, 255, 255, 0.52);      /* faded half of two-tone headings (large text only) */
+  --surface: rgba(255, 255, 255, 0.06);   /* navy card */
+  --surface-2: rgba(255, 255, 255, 0.1);  /* raised / pills */
+  --line: rgba(255, 255, 255, 0.12);
+  --card: #ffffff;                        /* white card, used sparingly for emphasis */
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  /* Shape */
+  --r-canvas: 28px;
+  --r-card: 20px;
+  --r-inner: 14px;
+  --pill: 999px;
+
+  /* Effects */
+  --shadow-card: 0 40px 90px -50px rgba(0, 0, 0, 0.7);
+  --shadow-white: 0 30px 70px -30px rgba(0, 0, 0, 0.65);
+  --shadow-blue: 0 6px 16px -6px rgba(63, 91, 255, 0.8);
+  --blue-grad: linear-gradient(150deg, #2f49f2 0%, #3f5bff 45%, #6e86ff 100%);
+  --glow: radial-gradient(circle at center, rgba(63, 91, 255, 0.55) 0%, rgba(63, 91, 255, 0.18) 38%, rgba(63, 91, 255, 0) 70%);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --hl-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M2 5C50 0 122 4 198 1l1 15c-62 5-130 0-197 4z' fill='%23D4FF3A'/%3E%3C/svg%3E");
+}

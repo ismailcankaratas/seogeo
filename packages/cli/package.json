@@ -1,0 +1,14 @@
+{
+  "name": "seogeo",
+  "version": "0.1.0",
+  "description": "Open-source SEO + GEO site audit CLI. How visible are you to Google AND to ChatGPT, Claude and Perplexity?",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "seogeo": "dist/index.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": { "@seogeo/core": "workspace:*", "picocolors": "^1.1.1" }
+}
