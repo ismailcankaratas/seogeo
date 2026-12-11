@@ -12,7 +12,7 @@ export const check: Check = {
     const issues: string[] = [];
     let severe = false;
 
-    const httpProbe = await fetchChain(`http://${host}/`, { ua: ctx.userAgent, readBody: false, timeoutMs: 10_000 }).catch(() => null);
+    const httpProbe = await fetchChain(`http://${host}/`, { ua: ctx.userAgent, readBody: false, timeoutMs: 10_000, network: ctx.network }).catch(() => null);
     if (httpProbe) {
       ev.push({ label: 'http:// probe', value: fmt(httpProbe.hops) });
       if (!httpProbe.finalUrl.startsWith('https://')) { issues.push('http:// does not redirect to https://'); severe = true; }
@@ -20,7 +20,7 @@ export const check: Check = {
     } else ev.push({ label: 'http:// probe', value: 'port 80 not reachable' });
 
     const alt = host.startsWith('www.') ? host.slice(4) : `www.${host}`;
-    const altProbe = await fetchChain(`https://${alt}/`, { ua: ctx.userAgent, readBody: false, timeoutMs: 10_000 }).catch(() => null);
+    const altProbe = await fetchChain(`https://${alt}/`, { ua: ctx.userAgent, readBody: false, timeoutMs: 10_000, network: ctx.network }).catch(() => null);
     if (altProbe) {
       ev.push({ label: `${alt} probe`, value: fmt(altProbe.hops) });
       if (new URL(altProbe.finalUrl).hostname !== host) { issues.push(`${alt} and ${host} both serve content (duplicate hosts)`); severe = true; }

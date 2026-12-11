@@ -12,6 +12,13 @@ export const alt = 'seogeo report';
 
 const INK = '#0F1117', MIST = '#C3CDFF', MUTE = 'rgba(255,255,255,0.52)', BLUE = '#3F5BFF', NIGHT = '#121858', DEEP = '#0A0D33', PHOS = '#D4FF3A';
 const FONTS = path.join(process.cwd(), 'src', 'fonts');
+const MARK = path.join(process.cwd(), 'public', 'brand', 'seogeo-icon.svg');
+
+/** Official seogeo mark as a data URI (Satori renders SVG <img>). */
+async function markUri(): Promise<string | null> {
+  const svg = await readFile(MARK).catch(() => null);
+  return svg ? `data:image/svg+xml;base64,${svg.toString('base64')}` : null;
+}
 
 async function fonts() {
   const [geist, caveatA, caveatB] = await Promise.all([
@@ -29,7 +36,7 @@ async function fonts() {
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = await loadReport(id);
+  const [r, mark] = await Promise.all([loadReport(id), markUri()]);
   const en = (await getLang(undefined)) === 'en';
   const L = en
     ? { badge: 'SEO + GEO audit', seo: 'SEO score', geo: 'Technical readiness', read: 'What AI bots can read', vis: 'visible without JavaScript', hand: 'through GPTBot’s eyes', na: 'n/a', pct: (n: number) => `${n}%` }
@@ -57,9 +64,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         <div style={{ display: 'flex', flex: 1, gap: 22, padding: 36, borderRadius: 32, background: `radial-gradient(50% 70% at 30% 0%, rgba(63,91,255,0.4), rgba(63,91,255,0) 70%), linear-gradient(180deg, #151c66 0%, ${NIGHT} 100%)`, border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }}>
           <div style={{ display: 'flex', flexDirection: 'column', flex: 1.15 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ display: 'flex', width: 44, height: 44, borderRadius: 999, background: BLUE, alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ display: 'flex', width: 14, height: 14, borderRadius: 999, background: '#fff' }} />
-              </div>
+              {mark ? <img src={mark} width={44} height={44} alt="" /> : <div style={{ display: 'flex', width: 44, height: 44, borderRadius: 12, background: BLUE }} />}
               <div style={{ display: 'flex', fontSize: 30, letterSpacing: -1.5 }}>seo<span style={{ color: MUTE }}>geo</span></div>
               <div style={{ display: 'flex', marginLeft: 8, padding: '6px 14px', borderRadius: 999, background: 'rgba(255,255,255,0.1)', fontSize: 18, color: MIST }}>{L.badge}</div>
             </div>

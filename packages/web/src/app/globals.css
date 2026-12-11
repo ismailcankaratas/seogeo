@@ -49,9 +49,7 @@ main:focus { outline: none; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 @media (min-width: 640px) { .topbar { padding: 18px 32px; } }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; border-radius: var(--pill); }
-.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--pill); background: var(--electric); color: #fff; box-shadow: var(--shadow-blue); }
-.brand-mark svg { width: 20px; height: 20px; }
-.brand-word { font-size: 21px; font-weight: 600; letter-spacing: -0.05em; }
+.brand-logo { display: block; width: auto; height: 36px; }
 .topbar-tag { display: none; margin-left: 4px; padding: 0 12px; height: 30px; align-items: center; border-radius: var(--pill); background: var(--surface-2); font-size: 13px; font-weight: 500; color: var(--text-2); }
 @media (min-width: 640px) { .topbar-tag { display: inline-flex; } }
 .lang { margin-left: auto; display: inline-flex; padding: 4px; border-radius: var(--pill); background: var(--surface-2); border: 1px solid var(--line); }

@@ -8,6 +8,8 @@ const server = new McpServer({ name: PRODUCT.name, version: PRODUCT.version });
 const device = z.enum(['mobile', 'desktop']).default('mobile').describe('Device profile to audit with');
 const url = z.string().describe('URL or domain, e.g. example.com');
 
+// SEOGEO_BLOCK_PRIVATE=1 refuses private/internal targets (recommended when the MCP client audits untrusted URLs).
+const network = { blockPrivate: process.env.SEOGEO_BLOCK_PRIVATE === '1' };
 const text = (t: string) => ({ content: [{ type: 'text' as const, text: t }] });
 const err = (e: unknown) => ({ isError: true, content: [{ type: 'text' as const, text: `Error: ${(e as Error).message}` }] });
 
@@ -16,7 +18,7 @@ server.tool('audit_url',
   { url, device, only: z.enum(['seo', 'geo']).optional().describe('Limit to SEO (incl. technical/perf) or GEO checks'), format: z.enum(['markdown', 'json']).default('markdown') },
   async ({ url, device, only, format }) => {
     try {
-      const r = await audit({ url, device, only });
+      const r = await audit({ url, device, only, network });
       return text(format === 'json' ? JSON.stringify(r, null, 2) : toMarkdown(r));
     } catch (e) { return err(e); }
   });
@@ -26,7 +28,7 @@ server.tool('check_ai_crawlers',
   { url },
   async ({ url }) => {
     try {
-      const r = await audit({ url, checkIds: ['ai-crawlers', 'ai-bot-http'] });
+      const r = await audit({ url, checkIds: ['ai-crawlers', 'ai-bot-http'], network });
       return text(toMarkdown(r, { maxEvidence: 40 }));
     } catch (e) { return err(e); }
   });
@@ -36,7 +38,7 @@ server.tool('compare_ai_view',
   { url, device },
   async ({ url, device }) => {
     try {
-      const r = await audit({ url, device, checkIds: ['ai-eye-view'] });
+      const r = await audit({ url, device, checkIds: ['ai-eye-view'], network });
       return text(JSON.stringify({ summary: r.results[0]?.summary, aiView: r.aiView }, null, 2));
     } catch (e) { return err(e); }
   });

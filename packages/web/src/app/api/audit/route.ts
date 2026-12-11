@@ -1,8 +1,8 @@
-import { runAudit } from '@seogeo/core';
+import { isBlockedError, runAudit } from '@seogeo/core';
 import { rateLimit } from '@/lib/ratelimit';
 import { cacheKey, findCached, saveReport } from '@/lib/store';
 import { auditQueue } from '@/lib/queue';
-import { checkTarget } from '@/lib/safeurl';
+import { checkTarget, webNetworkPolicy } from '@/lib/safeurl';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
         release = await auditQueue().acquire(60_000, (position) => send('queued', { position }));
         if (!release) { send('error', { code: 'busy', message: 'busy' }); return; }
         send('started', {});
-        for await (const ev of runAudit({ url: target.url, device })) {
+        for await (const ev of runAudit({ url: target.url, device, network: webNetworkPolicy() })) {
           if (ev.type === 'done') {
             const id = await saveReport(ev.report, key);
             send('done', { id, scores: ev.report.scores });
@@ -55,7 +55,8 @@ export async function POST(req: Request) {
           } else send('context', ev);
         }
       } catch (e) {
-        send('error', { message: (e as Error).message });
+        if (isBlockedError(e)) send('error', { code: 'private', message: 'private' });
+        else send('error', { message: (e as Error).message });
       } finally {
         release?.();
         try { controller.close(); } catch { /* already closed */ }

@@ -11,13 +11,8 @@ export function Shell({ lang, t, path, children }: { lang: Lang; t: Dict; path: 
         <div className="canvas">
           <header className="topbar">
             <Link className="brand" href={`/?lang=${lang}`}>
-              <span className="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-                  <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
-                </svg>
-              </span>
-              <span className="brand-word">seo<span className="mute">geo</span></span>
+              {/* Official wordmark (white, for the dark canvas). 316×72 artwork shown at 36px tall, the old mark height. */}
+              <img className="brand-logo" src="/brand/seogeo-logo-dark.svg" alt="seogeo" width={158} height={36} />
             </Link>
             <span className="topbar-tag">{t.tagline}</span>
             <LangSwitch lang={lang} path={path} label={t.language} />

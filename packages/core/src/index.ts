@@ -10,3 +10,8 @@ export { parseLinks } from './parsers/links.js';
 export { analyzeCitability, citabilityScore } from './parsers/citability.js';
 export { keywordStats } from './parsers/keywords.js';
 export { visibilityPct, heuristicPct, type AiViewData } from './checks/geo/ai-eye-view.js';
+export {
+  BlockedTargetError, isBlockedError, blockedErrorOf, validateUrl, nonPublicIpReason, blockedHostnameReason, safeLookup, safeDispatcher,
+  OPEN_NETWORK, type NetworkPolicy,
+} from './util/netguard.js';
+export { fetchHop, fetchFollow, httpGet, MAX_REDIRECTS } from './util/http.js';

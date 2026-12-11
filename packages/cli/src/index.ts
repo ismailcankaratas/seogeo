@@ -14,6 +14,8 @@ Options:
   --json                      Print the full structured report as JSON
   -v, --verbose               Show evidence for passing checks too
   --fail-under <n>            Exit 1 if any score is below n (CI)
+  --block-private             Refuse private/loopback/internal targets, incl. redirects
+                              and rendered subrequests (use when auditing untrusted URLs)
   -h, --help / --version
 
 Env: ANTHROPIC_API_KEY enables the LLM review + AI visibility probe.
@@ -25,6 +27,7 @@ const { values, positionals } = parseArgs({
   options: {
     device: { type: 'string', default: 'mobile' }, only: { type: 'string' }, json: { type: 'boolean', default: false },
     verbose: { type: 'boolean', short: 'v', default: false }, 'fail-under': { type: 'string' },
+    'block-private': { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false }, version: { type: 'boolean', default: false },
   },
 });
@@ -126,7 +129,7 @@ async function main() {
   const url = positionals[0]!;
   let report: Report | undefined;
   try {
-    for await (const ev of runAudit({ url, device: values.device as 'mobile' | 'desktop', only: values.only as 'seo' | 'geo' | undefined })) {
+    for await (const ev of runAudit({ url, device: values.device as 'mobile' | 'desktop', only: values.only as 'seo' | 'geo' | undefined, network: { blockPrivate: values['block-private']! } })) {
       if (ev.type === 'context' && tty) process.stderr.write(pc.dim(`  fetching ${ev.url} · running ${ev.total} checks\n`));
       if (ev.type === 'check' && tty) {
         const icon = { pass: pc.green('✓'), warn: pc.yellow('!'), fail: pc.red('✗'), info: pc.blue('i') }[ev.result.status];

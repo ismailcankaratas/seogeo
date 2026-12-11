@@ -38,6 +38,9 @@ importers:
       playwright:
         specifier: '>=1.40'
         version: 1.66.0
+      undici:
+        specifier: ^7.30.5
+        version: 7.30.5
 
   packages/mcp:
     dependencies:

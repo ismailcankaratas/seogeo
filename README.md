@@ -1,4 +1,10 @@
-# seogeo
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/seogeo-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/seogeo-logo-light.svg">
+    <img alt="seogeo" src="assets/brand/seogeo-logo-light.svg" width="316" height="72">
+  </picture>
+</h1>
 
 **Open-source SEO + GEO audit. Are you visible to Google _and_ to ChatGPT, Claude and Perplexity?**
 
@@ -47,6 +53,7 @@ seogeo example.com --device desktop
 seogeo example.com --only geo               # only the AI-search checks
 seogeo example.com --json > report.json     # full structured report
 seogeo example.com --fail-under 70          # exit 1 in CI if a score < 70
+seogeo example.com --block-private          # refuse private/internal targets (untrusted URLs)
 seogeo example.com -v                       # show evidence for passing checks too
 ```
 
@@ -157,11 +164,13 @@ pnpm dev:web                      # http://localhost:3210
 ```
 
 - Reports are saved as JSON in `packages/web/.data/reports/` (gitignored); `/r/<id>` is the shareable page and `/r/<id>/opengraph-image` the share card.
-- Live audits are local-development only. Do not expose the development server through a proxy or tunnel. The production audit endpoint is disabled until outbound requests are isolated.
-- The initial target is checked for private addresses. This check alone does not protect all outbound requests and is not a public-hosting security boundary.
+- In production the audit endpoint is opt-in (`SEOGEO_ENABLE_AUDITS=1`). Do not expose the development server through a proxy or tunnel.
 - Report links are not access controls. Do not submit private or token-bearing URLs.
 - UI languages: English and Turkish (`?lang=tr`). Identity (colors, fonts) lives in `packages/web/src/app/theme.css`.
 - Env: `NEXT_PUBLIC_SITE_URL` (absolute URLs for OG tags), `SEOGEO_DATA_DIR`.
+- The web app audits with `network: { blockPrivate: true }`: every request, redirect hop, TLS probe and
+  Playwright subrequest is checked and connects only to the public IP that was validated (no DNS rebinding).
+  `SEOGEO_ALLOW_PRIVATE=1` turns this off (local development only). MCP: `SEOGEO_BLOCK_PRIVATE=1`.
 
 ## Contributing
 

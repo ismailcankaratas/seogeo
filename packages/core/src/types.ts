@@ -84,6 +84,8 @@ export interface HttpResult {
   finalUrl: string;
   ms: number;
   error?: string;
+  /** Set when the request was refused by the private-network guard. */
+  blocked?: boolean;
 }
 
 export interface RenderedPage {
@@ -122,6 +124,8 @@ export interface Context {
   tls: TlsInfo | null;
   dns: DnsInfo;
   env: Record<string, string | undefined>;
+  /** Outbound network policy every fetch/render of this audit obeys. */
+  network: { blockPrivate: boolean };
   /** Fetch anything else (never throws). */
   get(url: string, opts?: { ua?: string; method?: string; timeoutMs?: number; follow?: boolean; headers?: Record<string, string> }): Promise<HttpResult>;
   /** Render with Playwright if installed (memoized). */

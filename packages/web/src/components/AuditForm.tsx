@@ -46,7 +46,7 @@ export function AuditForm({ t, lang }: { t: Dict; lang: Lang }) {
           else if (event === 'context') setProg({ done: 0, total: data.total });
           else if (event === 'check') { setRows((r) => [data as Row, ...r]); setProg({ done: data.done, total: data.total }); }
           else if (event === 'done') { finished = true; setPhase('done'); router.push(`/r/${data.id}?lang=${lang}`); }
-          else if (event === 'error') { return fail(data?.code === 'busy' ? 'busy' : 'generic'); }
+          else if (event === 'error') { return fail(data?.code === 'busy' || data?.code === 'private' ? data.code : 'generic'); }
         }
       }
       if (!finished) fail('generic');

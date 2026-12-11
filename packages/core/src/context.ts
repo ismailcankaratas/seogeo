@@ -1,9 +1,11 @@
 import * as cheerio from 'cheerio';
 import dns from 'node:dns';
+import net from 'node:net';
 import tls from 'node:tls';
 import { USER_AGENTS } from './config.js';
 import type { Context, Device, DnsInfo, RenderedPage, SitemapInfo, TlsInfo } from './types.js';
 import { fetchChain, httpGet } from './util/http.js';
+import { blockedErrorOf, nonPublicIpReason, OPEN_NETWORK, safeLookup, validateUrl, type NetworkPolicy } from './util/netguard.js';
 import { renderWithPlaywright } from './util/render.js';
 import { visibleText } from './util/text.js';
 import { parseRobots } from './parsers/robots.js';
@@ -17,6 +19,11 @@ export interface ContextOptions {
   url: string;
   device?: Device;
   env?: Record<string, string | undefined>;
+  /**
+   * Outbound network policy. `blockPrivate: true` (public deployments) refuses private/internal targets for
+   * every request, redirect hop, TLS probe and Playwright subrequest. Default: open (local CLI/MCP use).
+   */
+  network?: NetworkPolicy;
 }
 
 export async function buildContext(opts: ContextOptions): Promise<Context> {
@@ -24,24 +31,27 @@ export async function buildContext(opts: ContextOptions): Promise<Context> {
   const ua = USER_AGENTS[device];
   const inputUrl = normalizeUrl(opts.url);
   const env = opts.env ?? process.env;
-  const start = new URL(inputUrl);
+  const network: NetworkPolicy = { ...OPEN_NETWORK, ...opts.network };
+  const start = validateUrl(inputUrl, network);
 
   const [main, robotsRes] = await Promise.all([
-    fetchChain(inputUrl, { ua }).catch((e: Error) => {
+    fetchChain(inputUrl, { ua, network }).catch((e: Error) => {
+      const blocked = blockedErrorOf(e);
+      if (blocked) throw blocked;
       throw new Error(`Could not fetch ${inputUrl}: ${String((e as any).cause?.message ?? e.message)}`);
     }),
-    httpGet(`${start.origin}/robots.txt`, { ua }),
+    httpGet(`${start.origin}/robots.txt`, { ua, network }),
   ]);
   const finalUrl = new URL(main.finalUrl);
   const robotsText = robotsRes.status === 200 && !/<html/i.test(robotsRes.text.slice(0, 500)) ? robotsRes.text : null;
 
   const [tlsInfo, dnsInfo, dnsMs] = await Promise.all([
-    finalUrl.protocol === 'https:' ? probeTls(finalUrl.hostname, Number(finalUrl.port) || 443) : Promise.resolve(null),
+    finalUrl.protocol === 'https:' ? probeTls(finalUrl.hostname, Number(finalUrl.port) || 443, network) : Promise.resolve(null),
     resolveDns(finalUrl.hostname),
     timeDnsLookup(finalUrl.hostname),
   ]);
 
-  const sitemap = await probeSitemap(finalUrl, robotsText, ua);
+  const sitemap = await probeSitemap(finalUrl, robotsText, ua, network);
   const $ = cheerio.load(main.body);
   let renderedMemo: Promise<RenderedPage> | null = null;
 
@@ -62,8 +72,9 @@ export async function buildContext(opts: ContextOptions): Promise<Context> {
     tls: tlsInfo,
     dns: dnsInfo,
     env,
-    get: (url, o = {}) => httpGet(url, { ua, ...o }),
-    rendered: () => (renderedMemo ??= renderWithPlaywright(finalUrl.toString(), device)),
+    network,
+    get: (url, o = {}) => httpGet(url, { ua, ...o, network }),
+    rendered: () => (renderedMemo ??= renderWithPlaywright(finalUrl.toString(), device, network)),
   };
 }
 
@@ -75,10 +86,15 @@ async function timeDnsLookup(host: string): Promise<number | null> {
   } catch { return null; }
 }
 
-function probeTls(host: string, port: number): Promise<TlsInfo | null> {
+function probeTls(host: string, port: number, network: NetworkPolicy): Promise<TlsInfo | null> {
   return new Promise((resolve) => {
+    const bare = host.replace(/^\[|\]$/g, '');
+    if (network.blockPrivate && (port !== 443 || (net.isIP(bare) && nonPublicIpReason(bare)))) return resolve(null);
     const t0 = performance.now();
-    const sock = tls.connect({ host, port, servername: host, rejectUnauthorized: false, timeout: 10_000 }, () => {
+    const sock = tls.connect({
+      host: bare, port, servername: net.isIP(bare) ? undefined : bare, rejectUnauthorized: false, timeout: 10_000,
+      ...(network.blockPrivate ? { lookup: safeLookup as any } : {}),
+    }, () => {
       const cert = sock.getPeerCertificate();
       const connectMs = performance.now() - t0;
       const to = cert?.valid_to ? new Date(cert.valid_to) : null;
@@ -119,10 +135,10 @@ async function resolveDns(host: string): Promise<DnsInfo> {
   return { A, AAAA, CNAME, MX, NS, TXT, CAA };
 }
 
-async function probeSitemap(base: URL, robotsText: string | null, ua: string): Promise<SitemapInfo> {
+async function probeSitemap(base: URL, robotsText: string | null, ua: string, network: NetworkPolicy): Promise<SitemapInfo> {
   const declared = robotsText ? parseRobots(robotsText).sitemaps : [];
   const url = declared[0] ?? `${base.origin}/sitemap.xml`;
-  const res = await httpGet(url, { ua, maxBytes: 3_000_000 });
+  const res = await httpGet(url, { ua, maxBytes: 3_000_000, network });
   const info: SitemapInfo = { url, declaredInRobots: declared.length > 0, status: res.status || null, kind: null, urlCount: 0, sample: [] };
   if (res.status !== 200) return info;
   const $ = cheerio.load(res.text, { xmlMode: true });
