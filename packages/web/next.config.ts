@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   serverExternalPackages: ['@seogeo/core', 'cheerio', '@anthropic-ai/sdk', 'playwright'],
   poweredByHeader: false,
+  // Always put <title>/<meta> in <head> (not streamed into <body>): audit tools and AI crawlers must see them without JS.
+  htmlLimitedBots: /.*/,
   async headers() {
     // Next needs inline scripts for hydration/flight data; JSON-LD is inline too. Report-Only first: no CSP break in prod.
     const csp = [
