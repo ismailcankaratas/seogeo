@@ -1,0 +1,27 @@
+# seogeo
+
+> seogeo is a free, open-source SEO + GEO (generative engine optimization) audit. It shows a website the way AI crawlers (GPTBot, ClaudeBot, PerplexityBot) see it, and checks whether ChatGPT, Claude and Perplexity can read, trust and cite its pages. MIT licensed, no sign-up.
+
+Türkçe özet: seogeo, sitenizi yapay zekâ botlarının gözünden gösteren ücretsiz ve açık kaynak bir SEO + GEO analiz aracıdır. ChatGPT, Claude ve Perplexity sayfalarınızı okuyabiliyor, güvenebiliyor ve kaynak gösterebiliyor mu, ölçer. Web, komut satırı ve MCP olarak kullanılır.
+
+## What it checks
+- AI's-eye view: raw HTML versus the rendered page, i.e. how much content is visible without JavaScript.
+- 13 AI crawlers tested against robots.txt and firewall behaviour (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended and more).
+- 45 checks in four groups: GEO (llms.txt, citability, structured data, answer-first content), classic SEO (titles, meta, headings, canonical, hreflang, links, images), technical health (HTTPS, headers, redirects, sitemap) and performance.
+- Output: SEO and GEO scores out of 100, evidence for each finding, and a shareable report link.
+
+## How to use
+- Web: https://seogeo.ismailcankaratas.com.tr (Turkish by default, English with ?lang=en). Paste one address.
+- CLI: `pnpm dlx seogeo example.com` (flags: --json, --only geo, --fail-under 70).
+- MCP server: `npx -y @seogeo/mcp` with tools audit_url, check_ai_crawlers, compare_ai_view (Claude Desktop, Cursor, any MCP client).
+
+## Links
+- [Website](https://seogeo.ismailcankaratas.com.tr/)
+- [English site](https://seogeo.ismailcankaratas.com.tr/?lang=en)
+- [Source code (GitHub, MIT)](https://github.com/ismailcankaratas/seogeo)
+- [README](https://github.com/ismailcankaratas/seogeo#readme)
+- [Full description](https://seogeo.ismailcankaratas.com.tr/llms-full.txt)
+- [Author: İsmail Can Karataş](https://ismailcankaratas.com.tr)
+
+## Privacy
+Each finished report is stored so its link can be shared; nothing else is kept. Report pages are marked noindex.

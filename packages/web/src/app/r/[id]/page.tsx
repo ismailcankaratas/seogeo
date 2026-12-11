@@ -19,7 +19,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const r = await loadReport(id);
   const lang = await getLang((await searchParams).lang);
   const t = getDict(lang);
-  if (!r) return { title: t.notFoundTitle };
+  if (!r) return { title: t.notFoundTitle, robots: { index: false, follow: true } };
   const host = hostOf(r.url);
   const title = `${host}: SEO ${r.scores.seo ?? 'n/a'} · GEO ${r.scores.geo ?? 'n/a'}`;
   const description = r.summaryLine;
@@ -28,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title, description,
     openGraph: { title, description, type: 'website', url: `/r/${id}`, images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
-    robots: { index: false },
+    robots: { index: false, follow: true },
   };
 }
 

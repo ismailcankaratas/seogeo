@@ -1,25 +1,74 @@
+import type { Metadata } from 'next';
 import { AuditForm } from '@/components/AuditForm';
 import { Shell } from '@/components/Shell';
 import { Hl, Icon, Kicker } from '@/components/ui';
 import { trTitle } from '@/lib/checks-tr';
 import { getDict } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
+import { AUTHOR, GITHUB, SITE_URL, homePath } from '@/lib/site';
 import { pctText } from '@/lib/view';
 
 /**
  * Home: the form on the left, and on the right the tool's own idea in one picture: the same page as
  * two overlapping sheets, a white browser sheet and a navy GPTBot sheet, joined by the "visible without JS" badge.
  */
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
-  const t = getDict(await getLang((await searchParams).lang));
-  return { title: { absolute: t.metaTitle }, description: t.metaDesc };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ lang?: string }> }): Promise<Metadata> {
+  const lang = await getLang((await searchParams).lang);
+  const t = getDict(lang);
+  const url = homePath(lang);
+  const image = `/opengraph-image${lang === 'en' ? '?lang=en' : ''}`;
+  return {
+    title: { absolute: t.seoTitle },
+    description: t.seoDesc,
+    openGraph: {
+      type: 'website', siteName: 'seogeo', url, title: t.seoTitle, description: t.seoDesc,
+      locale: lang === 'en' ? 'en_US' : 'tr_TR', alternateLocale: lang === 'en' ? ['tr_TR'] : ['en_US'],
+      images: [{ url: image, width: 1200, height: 630, alt: t.seoTitle }],
+    },
+    twitter: { card: 'summary_large_image', title: t.seoTitle, description: t.seoDesc, images: [image] },
+  };
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await getLang((await searchParams).lang);
   const t = getDict(lang);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication', '@id': `${SITE_URL}/#app`, name: 'seogeo', url: SITE_URL,
+        description: t.seoDesc, applicationCategory: 'SEOApplication', operatingSystem: 'Web',
+        inLanguage: ['tr', 'en'], isAccessibleForFree: true, image: `${SITE_URL}/opengraph-image`,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        author: { '@id': `${SITE_URL}/#publisher` }, publisher: { '@id': `${SITE_URL}/#publisher` },
+      },
+      {
+        '@type': 'Person', '@id': `${SITE_URL}/#publisher`, name: AUTHOR.name, url: AUTHOR.url, sameAs: AUTHOR.sameAs,
+        image: `${SITE_URL}/brand/seogeo-icon.svg`,
+      },
+      {
+        '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'seogeo', url: SITE_URL,
+        logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/seogeo-icon.svg` },
+        founder: { '@id': `${SITE_URL}/#publisher` }, sameAs: [GITHUB],
+      },
+      {
+        '@type': 'SoftwareSourceCode', name: 'seogeo', codeRepository: GITHUB, license: 'https://opensource.org/licenses/MIT',
+        programmingLanguage: 'TypeScript', author: { '@id': `${SITE_URL}/#publisher` },
+      },
+      {
+        '@type': 'FAQPage', inLanguage: lang, url: `${SITE_URL}${homePath(lang)}`,
+        mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      },
+    ],
+  };
   return (
     <Shell lang={lang} t={t} path="/">
+      {/* Next's metadata API strips ?lang= from alternates, so canonical + hreflang are emitted as hoisted <link> tags. */}
+      <link rel="canonical" href={`${SITE_URL}${homePath(lang)}`} />
+      <link rel="alternate" hrefLang="tr" href={`${SITE_URL}/`} />
+      <link rel="alternate" hrefLang="en" href={`${SITE_URL}/?lang=en`} />
+      <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}/`} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <section className="home" aria-labelledby="hero-h">
         <div className="home-grid">
           <div className="home-copy">
@@ -99,6 +148,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
               <li><span>{trTitle(lang, 'llms-txt', 'llms.txt')}</span><span className="chip warn">{t.s_warn}</span></li>
             </ul>
           </article>
+        </div>
+      </section>
+
+      <section className="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h" className="preview-title">{t.faqTitle}</h2>
+        <div className="card faq-card">
+          {t.faq.map((f) => (
+            <article className="faq-item" key={f.q}>
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </article>
+          ))}
         </div>
       </section>
     </Shell>

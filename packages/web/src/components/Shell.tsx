@@ -20,7 +20,11 @@ export function Shell({ lang, t, path, children }: { lang: Lang; t: Dict; path: 
           <main id="main" tabIndex={-1} lang={lang}>{children}</main>
           <footer className="foot">
             <span>{t.footNote}</span>
-            <span>seogeo · MIT</span>
+            <span>
+              seogeo · MIT · {t.footBy}{' '}
+              <a href="https://ismailcankaratas.com.tr" rel="noopener" target="_blank">İsmail Can Karataş</a> ·{' '}
+              <a href="https://github.com/ismailcankaratas/seogeo" rel="noopener" target="_blank">GitHub</a>
+            </span>
           </footer>
         </div>
       </div>

@@ -1,0 +1,29 @@
+# seogeo: full description
+
+seogeo is a free, open-source SEO + GEO audit tool by İsmail Can Karataş (https://ismailcankaratas.com.tr). Site: https://seogeo.ismailcankaratas.com.tr. Source: https://github.com/ismailcankaratas/seogeo (MIT).
+
+Türkçe özet: seogeo, sitenizi yapay zekâ botlarının gözünden gösteren ücretsiz ve açık kaynak bir SEO + GEO analiz aracıdır. Bir adres girersiniz; GEO ve SEO puanlarını, her bulgunun kanıtını ve paylaşılabilir bir rapor bağlantısını alırsınız. Web sitesi Türkçe varsayılandır, İngilizce için ?lang=en eklenir.
+
+## What is GEO?
+GEO (generative engine optimization) is making pages readable, trustworthy and quotable for AI answer engines such as ChatGPT, Claude and Perplexity. It complements classic SEO: crawl access for AI bots, content that survives without JavaScript, clear structure, answer-first writing and cited facts.
+
+## What seogeo measures
+1. AI's-eye view. seogeo fetches the raw HTML and, when a browser renderer is available, the rendered DOM, and reports what share of the content is visible without JavaScript. Without a renderer it gives a labelled estimate.
+2. AI crawler access. 13 crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Google-Extended, CCBot and others) are tested against robots.txt and against the site's actual responses, so firewall or CDN blocks are caught.
+3. 45 checks in four groups: GEO (llms.txt, citability, structured data, entities), SEO (title, meta description, headings, canonical, hreflang, links, images and ALT text), technical health (HTTPS, status codes, redirects, security headers, sitemap) and performance (PageSpeed Insights data).
+4. Optional AI review (needs an Anthropic API key): E-E-A-T, intent, readability, an action plan in the page language, and an AI visibility probe.
+
+## How to use it
+- Web: open https://seogeo.ismailcankaratas.com.tr and paste one address. No sign-up.
+- CLI: `pnpm dlx seogeo example.com`, `seogeo example.com --json`, `--only geo`, `--fail-under 70` (exit code 1 in CI), `--block-private`.
+- MCP: add `npx -y @seogeo/mcp` to Claude Desktop, Cursor or any MCP client. Tools: audit_url, check_ai_crawlers, compare_ai_view.
+
+## Cost, data and license
+Free. MIT license. Finished reports are stored so the link can be shared; report pages are noindex. Private and internal network targets are refused on the public site.
+
+## Links
+- Website: https://seogeo.ismailcankaratas.com.tr/
+- GitHub: https://github.com/ismailcankaratas/seogeo
+- README: https://github.com/ismailcankaratas/seogeo#readme
+- Author: https://ismailcankaratas.com.tr
+- LinkedIn: https://www.linkedin.com/in/ismailcankaratas/
