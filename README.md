@@ -157,7 +157,9 @@ pnpm dev:web                      # http://localhost:3210
 ```
 
 - Reports are saved as JSON in `packages/web/.data/reports/` (gitignored); `/r/<id>` is the shareable page and `/r/<id>/opengraph-image` the share card.
-- Per-IP limit of 10 audits/hour (in memory; `SEOGEO_RATE_LIMIT` to change). Private/local addresses are refused.
+- Live audits are local-development only. Do not expose the development server through a proxy or tunnel. The production audit endpoint is disabled until outbound requests are isolated.
+- The initial target is checked for private addresses. This check alone does not protect all outbound requests and is not a public-hosting security boundary.
+- Report links are not access controls. Do not submit private or token-bearing URLs.
 - UI languages: English and Turkish (`?lang=tr`). Identity (colors, fonts) lives in `packages/web/src/app/theme.css`.
 - Env: `NEXT_PUBLIC_SITE_URL` (absolute URLs for OG tags), `SEOGEO_DATA_DIR`.
 

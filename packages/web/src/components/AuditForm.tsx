@@ -14,15 +14,16 @@ export function AuditForm({ t, lang }: { t: Dict; lang: Lang }) {
   const [phase, setPhase] = useState<'idle' | 'running' | 'done'>('idle');
   const [rows, setRows] = useState<Row[]>([]);
   const [prog, setProg] = useState({ done: 0, total: 0 });
+  const [queued, setQueued] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
-  const fail = (key: string) => { setErr(key === 'invalid' ? t.errInvalid : key === 'private' ? t.errPrivate : key === 'rate' ? t.errRate : t.errGeneric); setPhase('idle'); };
+  const fail = (key: string) => { setErr(key === 'invalid' ? t.errInvalid : key === 'private' ? t.errPrivate : key === 'rate' ? t.errRate : key === 'audits_disabled' ? t.errDisabled : key === 'busy' ? t.errBusy : t.errGeneric); setPhase('idle'); setQueued(null); };
 
   async function start(e: React.FormEvent) {
     e.preventDefault();
     if (phase === 'running' || !url.trim()) return;
-    setErr(null); setRows([]); setProg({ done: 0, total: 0 }); setPhase('running');
+    setErr(null); setQueued(null); setRows([]); setProg({ done: 0, total: 0 }); setPhase('running');
     abort.current = new AbortController();
     try {
       const res = await fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, device }), signal: abort.current.signal });
@@ -40,10 +41,12 @@ export function AuditForm({ t, lang }: { t: Dict; lang: Lang }) {
           const block = buf.slice(0, i); buf = buf.slice(i + 2);
           const event = /^event: (.+)$/m.exec(block)?.[1];
           const data = JSON.parse(/^data: (.+)$/m.exec(block)?.[1] ?? 'null');
-          if (event === 'context') setProg({ done: 0, total: data.total });
+          if (event === 'queued') setQueued(data.position);
+          else if (event === 'started') setQueued(null);
+          else if (event === 'context') setProg({ done: 0, total: data.total });
           else if (event === 'check') { setRows((r) => [data as Row, ...r]); setProg({ done: data.done, total: data.total }); }
           else if (event === 'done') { finished = true; setPhase('done'); router.push(`/r/${data.id}?lang=${lang}`); }
-          else if (event === 'error') { return fail('generic'); }
+          else if (event === 'error') { return fail(data?.code === 'busy' ? 'busy' : 'generic'); }
         }
       }
       if (!finished) fail('generic');
@@ -89,7 +92,7 @@ export function AuditForm({ t, lang }: { t: Dict; lang: Lang }) {
         <section className="live card" aria-label={t.liveTitle}>
           <div className="live-head">
             <p className="kicker-sm"><span className="dot-live" aria-hidden="true" />{t.liveTitle}</p>
-            <p className="live-count" aria-live="polite">{prog.total ? `${prog.done}/${prog.total} ${t.checksDone}` : t.fetching}{phase === 'done' ? ` · ${t.openReport}` : ''}</p>
+            <p className="live-count" aria-live="polite">{queued !== null ? `${t.queued} · ${queued}` : prog.total ? `${prog.done}/${prog.total} ${t.checksDone}` : t.fetching}{phase === 'done' ? ` · ${t.openReport}` : ''}</p>
           </div>
           <div className="track" role="progressbar" aria-label={t.liveTitle} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${Math.max(pct, 3)}%` }} /></div>
           <ul className="ledger">

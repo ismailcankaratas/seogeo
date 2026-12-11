@@ -1,6 +1,7 @@
 import { runAudit } from '@seogeo/core';
 import { rateLimit } from '@/lib/ratelimit';
-import { saveReport } from '@/lib/store';
+import { cacheKey, findCached, saveReport } from '@/lib/store';
+import { auditQueue } from '@/lib/queue';
 import { checkTarget } from '@/lib/safeurl';
 
 export const runtime = 'nodejs';
@@ -12,16 +13,24 @@ const json = (body: unknown, status: number, headers: Record<string, string> = {
 
 /** POST { url, device } -> text/event-stream of: context | check | done {id} | error {message} */
 export async function POST(req: Request) {
+  // Audits are opt-in outside development (SEOGEO_ENABLE_AUDITS=1).
+  if (process.env.NODE_ENV !== 'development' && process.env.SEOGEO_ENABLE_AUDITS !== '1') {
+    return json({ error: 'audits_disabled' }, 503, { 'cache-control': 'no-store' });
+  }
   const body = (await req.json().catch(() => null)) as { url?: unknown; device?: unknown } | null;
   if (!body || typeof body.url !== 'string' || !body.url.trim() || body.url.length > 2048) return json({ error: 'invalid' }, 400);
   const device = body.device === 'desktop' ? 'desktop' : 'mobile';
 
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local';
-  const rl = rateLimit(ip);
-  if (!rl.ok) return json({ error: 'rate', retryAfterSec: rl.retryAfterSec }, 429, { 'retry-after': String(rl.retryAfterSec) });
-
   const target = await checkTarget(body.url);
   if ('error' in target) return json({ error: target.error }, 400);
+
+  const key = cacheKey(target.url, device);
+  const cached = await findCached(key);
+  if (!cached) {
+    const rl = rateLimit(ip);
+    if (!rl.ok) return json({ error: 'rate', retryAfterSec: rl.retryAfterSec }, 429, { 'retry-after': String(rl.retryAfterSec) });
+  }
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -29,10 +38,15 @@ export async function POST(req: Request) {
       const send = (event: string, data: unknown) => {
         try { controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)); } catch { /* client gone */ }
       };
+      let release: (() => void) | null = null;
       try {
+        if (cached) { send('done', { id: cached.id, scores: cached.report.scores, cached: true }); return; }
+        release = await auditQueue().acquire(60_000, (position) => send('queued', { position }));
+        if (!release) { send('error', { code: 'busy', message: 'busy' }); return; }
+        send('started', {});
         for await (const ev of runAudit({ url: target.url, device })) {
           if (ev.type === 'done') {
-            const id = await saveReport(ev.report);
+            const id = await saveReport(ev.report, key);
             send('done', { id, scores: ev.report.scores });
           } else if (ev.type === 'check') {
             // Slim payload for the live view; the full evidence lives in the saved report.
@@ -43,6 +57,7 @@ export async function POST(req: Request) {
       } catch (e) {
         send('error', { message: (e as Error).message });
       } finally {
+        release?.();
         try { controller.close(); } catch { /* already closed */ }
       }
     },
