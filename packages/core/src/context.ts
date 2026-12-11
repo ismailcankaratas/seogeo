@@ -2,7 +2,7 @@ import * as cheerio from 'cheerio';
 import dns from 'node:dns';
 import net from 'node:net';
 import tls from 'node:tls';
-import { USER_AGENTS } from './config.js';
+import { MAX_AUDIT_REQUESTS, USER_AGENTS } from './config.js';
 import type { Context, Device, DnsInfo, RenderedPage, SitemapInfo, TlsInfo } from './types.js';
 import { fetchChain, httpGet } from './util/http.js';
 import { blockedErrorOf, nonPublicIpReason, OPEN_NETWORK, safeLookup, validateUrl, type NetworkPolicy } from './util/netguard.js';
@@ -31,7 +31,7 @@ export async function buildContext(opts: ContextOptions): Promise<Context> {
   const ua = USER_AGENTS[device];
   const inputUrl = normalizeUrl(opts.url);
   const env = opts.env ?? process.env;
-  const network: NetworkPolicy = { ...OPEN_NETWORK, ...opts.network };
+  const network: NetworkPolicy = { ...OPEN_NETWORK, ...opts.network, budget: opts.network?.budget ?? { used: 0, max: MAX_AUDIT_REQUESTS } };
   const start = validateUrl(inputUrl, network);
 
   const [main, robotsRes] = await Promise.all([

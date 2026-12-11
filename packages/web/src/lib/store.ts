@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Report } from '@seogeo/core';
 import { dataDir } from './datadir';
+import { canonicalUrl } from './normalize';
 
 const dir = () => path.join(dataDir(), 'reports');
 const ID_RE = /^[a-z0-9]{6,16}$/;
@@ -16,17 +17,9 @@ export function newId(): string {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }
 
-/** Normalized URL + device: same page, same device -> same key. */
+/** Normalized URL + device: same page, same device -> same key (see canonicalUrl). */
 export function cacheKey(url: string, device: string): string {
-  let n = url;
-  try {
-    const u = new URL(url);
-    u.hash = '';
-    u.hostname = u.hostname.toLowerCase();
-    if (u.pathname.length > 1) u.pathname = u.pathname.replace(/\/+$/, '');
-    n = u.toString();
-  } catch { /* keep raw */ }
-  return `${device}|${n}`;
+  return `${device}|${canonicalUrl(url)}`;
 }
 
 type Index = Record<string, { id: string; ts: number }>;

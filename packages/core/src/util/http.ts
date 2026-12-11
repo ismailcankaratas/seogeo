@@ -1,5 +1,6 @@
 import { fetch as undiciFetch } from 'undici';
 import type { HttpResult, Hop } from '../types.js';
+import { BOT_UA } from '../config.js';
 import { blockedErrorOf, OPEN_NETWORK, safeDispatcher, validateUrl, type NetworkPolicy } from './netguard.js';
 
 export const DEFAULT_TIMEOUT = 20_000;
@@ -12,6 +13,7 @@ export const MAX_REDIRECTS = 10;
  */
 export async function fetchHop(url: string | URL, init: RequestInit = {}, policy: NetworkPolicy = OPEN_NETWORK): Promise<Response> {
   const u = validateUrl(url, policy);
+  if (policy.budget && ++policy.budget.used > policy.budget.max) throw new Error(`Request budget exceeded (max ${policy.budget.max} requests per audit)`);
   return (await undiciFetch(u, {
     ...(init as any),
     redirect: 'manual',
@@ -53,7 +55,7 @@ export async function httpGet(
     const init: RequestInit = {
       method: opts.method ?? 'GET',
       signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_TIMEOUT),
-      headers: { 'user-agent': opts.ua ?? 'seogeo', accept: '*/*', ...opts.headers },
+      headers: { 'user-agent': opts.ua ?? BOT_UA, accept: '*/*', ...opts.headers },
     };
     const { res, url: finalUrl } = opts.follow === false
       ? { res: await fetchHop(url, init, opts.network), url }
@@ -112,7 +114,7 @@ export async function fetchChain(
     const res = await fetchHop(current, {
       signal: AbortSignal.timeout(opts.timeoutMs ?? DEFAULT_TIMEOUT),
       headers: {
-        'user-agent': opts.ua ?? 'seogeo',
+        'user-agent': opts.ua ?? BOT_UA,
         accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
         'accept-language': 'en;q=0.9,tr;q=0.8',
         'accept-encoding': 'gzip, deflate, br',

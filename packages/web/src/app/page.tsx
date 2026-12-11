@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AuditForm } from '@/components/AuditForm';
+import { GithubPill } from '@/components/GithubPill';
 import { Shell } from '@/components/Shell';
 import { Hl, Icon, Kicker } from '@/components/ui';
 import { trTitle } from '@/lib/checks-tr';
@@ -72,6 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <section className="home" aria-labelledby="hero-h">
         <div className="home-grid">
           <div className="home-copy">
+            <GithubPill lang={lang} t={t} />
             <Kicker>{t.heroKicker}</Kicker>
             <h1 id="hero-h">
               {t.heroA}{' '}

@@ -11,6 +11,8 @@ import { Agent, buildConnector } from 'undici';
 export interface NetworkPolicy {
   /** Refuse private/loopback/link-local/internal targets (and non-80/443 ports, credentials in URLs). */
   blockPrivate: boolean;
+  /** Optional shared request budget: every fetchHop counts one request and fails once `max` is reached. */
+  budget?: { used: number; max: number };
 }
 
 export const OPEN_NETWORK: NetworkPolicy = { blockPrivate: false };

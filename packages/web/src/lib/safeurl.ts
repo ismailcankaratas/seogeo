@@ -1,6 +1,6 @@
 import { lookup } from 'node:dns/promises';
 import net from 'node:net';
-import { blockedHostnameReason, isBlockedError, nonPublicIpReason, normalizeUrl, validateUrl, type NetworkPolicy } from '@seogeo/core';
+import { BOT_UA, blockedHostnameReason, httpGet, isOptedOut, isBlockedError, nonPublicIpReason, normalizeUrl, validateUrl, type NetworkPolicy } from '@seogeo/core';
 
 /** Network policy for web audits. The real SSRF enforcement happens inside core (safe dispatcher + guarded Playwright). */
 export function webNetworkPolicy(): NetworkPolicy {
@@ -30,4 +30,13 @@ export async function checkTarget(input: string): Promise<{ url: string } | { er
     if (addrs.some((a) => nonPublicIpReason(a.address))) return { error: 'private' };
   } catch { return { error: 'invalid' }; }
   return { url: u.toString() };
+}
+
+/** Fetches the target's robots.txt and reports whether it opts out of seogeo for this URL. Fails open. */
+export async function checkOptOut(url: string, robotsPath: string): Promise<boolean> {
+  try {
+    const res = await httpGet(`${new URL(url).origin}/robots.txt`, { ua: BOT_UA, timeoutMs: 8000, maxBytes: 500_000, network: webNetworkPolicy() });
+    if (res.status !== 200 || /<html/i.test(res.text.slice(0, 500))) return false;
+    return isOptedOut(res.text, robotsPath).optedOut;
+  } catch { return false; }
 }

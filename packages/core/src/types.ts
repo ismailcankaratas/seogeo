@@ -125,7 +125,7 @@ export interface Context {
   dns: DnsInfo;
   env: Record<string, string | undefined>;
   /** Outbound network policy every fetch/render of this audit obeys. */
-  network: { blockPrivate: boolean };
+  network: import('./util/netguard.js').NetworkPolicy;
   /** Fetch anything else (never throws). */
   get(url: string, opts?: { ua?: string; method?: string; timeoutMs?: number; follow?: boolean; headers?: Record<string, string> }): Promise<HttpResult>;
   /** Render with Playwright if installed (memoized). */

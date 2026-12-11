@@ -107,3 +107,18 @@ export function evaluateAiBots(robotsText: string | null, bots: AiBot[] = AI_BOT
     return { bot, access: res.allowed ? ('allowed' as const) : ('blocked' as const), via, path: target, rule, restricted };
   });
 }
+
+/** Product token site owners use to opt out of seogeo (`User-agent: seogeo`). */
+export const OPT_OUT_TOKEN = 'seogeo';
+
+/**
+ * Opt-out check for the seogeo tool itself. Only a group that names `seogeo` explicitly counts
+ * (a blanket `User-agent: *` rule is not an opt-out aimed at us; the audit reports on it instead).
+ */
+export function isOptedOut(robotsText: string | null | undefined, path = '/'): { optedOut: boolean; rule?: string } {
+  if (!robotsText) return { optedOut: false };
+  const { group, via } = groupFor(parseRobots(robotsText), OPT_OUT_TOKEN);
+  if (via !== 'specific') return { optedOut: false };
+  const res = isPathAllowed(group, path.startsWith('/') ? path : `/${path}`);
+  return res.allowed ? { optedOut: false } : { optedOut: true, rule: res.rule ? `Disallow: ${res.rule.path}` : undefined };
+}

@@ -18,7 +18,12 @@ export function AuditForm({ t, lang }: { t: Dict; lang: Lang }) {
   const [err, setErr] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
-  const fail = (key: string) => { setErr(key === 'invalid' ? t.errInvalid : key === 'private' ? t.errPrivate : key === 'rate' ? t.errRate : key === 'audits_disabled' ? t.errDisabled : key === 'busy' ? t.errBusy : t.errGeneric); setPhase('idle'); setQueued(null); };
+  const fail = (key: string, rate?: { scope?: string; retryAfterSec?: number }) => {
+    const min = String(Math.max(1, Math.ceil((rate?.retryAfterSec ?? 60) / 60)));
+    const rateMsg = (rate?.scope === 'host' ? t.errHostLimit : rate?.scope === 'global' ? t.errGlobalLimit : rate?.retryAfterSec ? t.errRateIn : t.errRate).replace('{min}', min);
+    setErr(key === 'invalid' ? t.errInvalid : key === 'private' ? t.errPrivate : key === 'rate' ? rateMsg : key === 'optout' ? t.errOptOut : key === 'audits_disabled' ? t.errDisabled : key === 'busy' ? t.errBusy : t.errGeneric);
+    setPhase('idle'); setQueued(null);
+  };
 
   async function start(e: React.FormEvent) {
     e.preventDefault();
@@ -27,7 +32,7 @@ export function AuditForm({ t, lang }: { t: Dict; lang: Lang }) {
     abort.current = new AbortController();
     try {
       const res = await fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, device }), signal: abort.current.signal });
-      if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); return fail((j as { error?: string }).error ?? 'generic'); }
+      if (!res.ok || !res.body) { const j = (await res.json().catch(() => ({}))) as { error?: string; scope?: string; retryAfterSec?: number }; return fail(j.error ?? 'generic', j); }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let buf = '';

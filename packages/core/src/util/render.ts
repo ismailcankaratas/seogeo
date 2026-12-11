@@ -4,7 +4,10 @@ import { fetchFollow } from './http.js';
 import { isBlockedError, OPEN_NETWORK, type NetworkPolicy } from './netguard.js';
 
 /** Limits for one guarded render (all subresources counted). */
-export const RENDER_LIMITS = { maxRequests: 250, maxBytes: 30_000_000, requestTimeoutMs: 15_000 };
+export const RENDER_LIMITS = { maxRequests: 80, maxBytes: 30_000_000, requestTimeoutMs: 15_000 };
+
+/** Resource types the audit never needs: aborted before they cost the target (or us) anything. */
+export const RENDER_SKIP_TYPES = new Set(['image', 'media', 'font']);
 
 const DROP_REQ = new Set(['host', 'connection', 'content-length', 'accept-encoding', 'keep-alive', 'proxy-connection', 'transfer-encoding', 'upgrade', 'te', 'trailer']);
 const DROP_RES = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'keep-alive', 'set-cookie']);
@@ -19,9 +22,12 @@ async function guardRoutes(context: any, policy: NetworkPolicy) {
   await context.route('**/*', async (route: any) => {
     const req = route.request();
     const url: string = req.url();
+    if (RENDER_SKIP_TYPES.has(req.resourceType())) return route.abort('blockedbyclient').catch(() => {});
     if (!/^https?:/i.test(url) || ++requests > RENDER_LIMITS.maxRequests || bytes >= RENDER_LIMITS.maxBytes) {
       return route.abort('blockedbyclient').catch(() => {});
     }
+    // Open network (local CLI/MCP): Chromium fetches itself; only the type filter and the count cap apply.
+    if (!policy.blockPrivate) return route.continue().catch(() => {});
     try {
       const headers: Record<string, string> = {};
       for (const [k, v] of Object.entries((await req.allHeaders()) as Record<string, string>)) {
@@ -77,7 +83,7 @@ export async function renderWithPlaywright(url: string, device: Device, network:
       viewport: device === 'mobile' ? { width: 390, height: 844 } : { width: 1366, height: 900 },
       ...(network.blockPrivate ? { serviceWorkers: 'block', acceptDownloads: false } : {}),
     });
-    if (network.blockPrivate) await guardRoutes(context, network);
+    await guardRoutes(context, { ...network, budget: undefined }); // render subrequests have their own cap
     const page = await context.newPage();
     await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 }).catch(async () => {
       await page.waitForTimeout(1500);

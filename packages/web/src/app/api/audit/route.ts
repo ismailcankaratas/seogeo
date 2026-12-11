@@ -1,8 +1,9 @@
 import { isBlockedError, runAudit } from '@seogeo/core';
+import { hostKey, robotsPathOf } from '@/lib/normalize';
 import { rateLimit } from '@/lib/ratelimit';
 import { cacheKey, findCached, saveReport } from '@/lib/store';
 import { auditQueue } from '@/lib/queue';
-import { checkTarget, webNetworkPolicy } from '@/lib/safeurl';
+import { checkOptOut, checkTarget, webNetworkPolicy } from '@/lib/safeurl';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,8 +29,16 @@ export async function POST(req: Request) {
   const key = cacheKey(target.url, device);
   const cached = await findCached(key);
   if (!cached) {
-    const rl = rateLimit(ip);
-    if (!rl.ok) return json({ error: 'rate', retryAfterSec: rl.retryAfterSec }, 429, { 'retry-after': String(rl.retryAfterSec) });
+    // Peek the limits (ip, per target host, global), then the target's opt-out, then record the audit.
+    // Order matters: a refusal never burns quota and never costs the third-party site a robots fetch from a throttled client.
+    const host = hostKey(target.url);
+    const fail = (rl: Extract<ReturnType<typeof rateLimit>, { ok: false }>) =>
+      json({ error: 'rate', scope: rl.scope, retryAfterSec: rl.retryAfterSec }, 429, { 'retry-after': String(rl.retryAfterSec), 'cache-control': 'no-store' });
+    const peek = rateLimit(ip, host, false);
+    if (!peek.ok) return fail(peek);
+    if (await checkOptOut(target.url, robotsPathOf(target.url))) return json({ error: 'optout' }, 403, { 'cache-control': 'no-store' });
+    const rl = rateLimit(ip, host);
+    if (!rl.ok) return fail(rl);
   }
 
   const enc = new TextEncoder();
