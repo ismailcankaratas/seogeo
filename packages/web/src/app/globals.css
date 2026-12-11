@@ -430,7 +430,6 @@ details[open] summary::before { content: '–'; }
 .gh-pill:focus-visible { outline: 2px solid var(--electric-2); outline-offset: 2px; }
 .gh-pill:not(:has(.gh-count)) { padding-right: 12px; }
 .gh-count { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--pill); background: var(--surface-2); color: #fff; font-size: 12px; font-weight: 600; }
-.home-copy > .gh-pill { margin-bottom: 18px; }
 
 /* Header contact button: compact brand .btn-light; the label collapses to the arrow circle on small screens */
 .topbar .btn-label { height: 36px; padding: 0 14px; font-size: 13px; }

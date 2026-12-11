@@ -10,7 +10,7 @@ export const alt = 'seogeo: SEO + GEO audit';
 
 const MIST = '#C3CDFF', MUTE = 'rgba(255,255,255,0.52)', BLUE = '#3F5BFF', NIGHT = '#121858', DEEP = '#0A0D33', PHOS = '#D4FF3A', INK = '#0F1117';
 
-/** Home share card: brand mark, headline, the "visible without JS" idea. Geist only. */
+/** Home share card: brand mark and two fixed lines, with room for social card overlays. */
 export default async function Image() {
   const [svg, geist] = await Promise.all([
     readFile(path.join(process.cwd(), 'public', 'brand', 'seogeo-icon.svg')).catch(() => null),
@@ -19,8 +19,8 @@ export default async function Image() {
   const mark = svg ? `data:image/svg+xml;base64,${svg.toString('base64')}` : null;
   const en = (await getLang(undefined)) === 'en';
   const L = en
-    ? { badge: 'SEO + GEO audit', a: 'See your site the way', b: 'AI crawlers', c: 'see it.', sub: 'Free and open source. GPTBot, ClaudeBot, PerplexityBot: what can they read?' }
-    : { badge: 'SEO + GEO analizi', a: 'Sitenizi', b: 'yapay zekâ botlarının', c: 'gözünden görün.', sub: 'Ücretsiz ve açık kaynak. GPTBot, ClaudeBot, PerplexityBot neyi okuyabiliyor?' };
+    ? { badge: 'SEO + GEO audit', a: 'What does AI see', b: 'on your site?' }
+    : { badge: 'SEO + GEO analizi', a: 'Yapay zekâ sitenizde', b: 'ne görüyor?' };
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', padding: 22, background: DEEP, fontFamily: 'Geist' }}>
@@ -30,14 +30,10 @@ export default async function Image() {
             <div style={{ display: 'flex', fontSize: 38, letterSpacing: -2 }}>seo<span style={{ color: MUTE }}>geo</span></div>
             <div style={{ display: 'flex', marginLeft: 10, padding: '8px 18px', borderRadius: 999, background: 'rgba(255,255,255,0.1)', fontSize: 22, color: MIST }}>{L.badge}</div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 70, fontSize: 92, letterSpacing: -5, lineHeight: 1.04 }}>
-            <div style={{ display: 'flex' }}>{L.a}</div>
-            <div style={{ display: 'flex' }}>
-              <span style={{ display: 'flex', padding: '0 18px', marginLeft: -6, borderRadius: 18, background: PHOS, color: INK }}>{L.b}</span>
-              <span style={{ marginLeft: 20, color: MUTE }}>{L.c}</span>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10, marginTop: 84, fontSize: 80, letterSpacing: -4, lineHeight: 1.15 }}>
+            <div style={{ display: 'flex', padding: '4px 22px 8px', borderRadius: 18, background: PHOS, color: INK, whiteSpace: 'nowrap' }}>{L.a}</div>
+            <div style={{ display: 'flex', paddingLeft: 22, whiteSpace: 'nowrap' }}>{L.b}</div>
           </div>
-          <div style={{ display: 'flex', marginTop: 'auto', fontSize: 28, color: MIST }}>{L.sub}</div>
         </div>
       </div>
     ),

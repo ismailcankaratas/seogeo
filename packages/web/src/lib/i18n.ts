@@ -2,7 +2,6 @@ export type Lang = 'en' | 'tr';
 
 const en = {
   tagline: 'SEO + GEO audit',
-  heroKicker: 'Open source · no sign-up',
   heroA: 'See your site',
   heroB1: 'the way',
   heroHl: 'AI crawlers',
@@ -46,7 +45,7 @@ const en = {
   groupsTitleA: 'Every check.',
   groupsTitleB: 'Grouped, with fixes.',
   fixesKicker: 'Start here',
-  pitch: 'One audit for classic SEO and for GEO: whether ChatGPT, Claude and Perplexity can read, trust and cite your pages. Open source. No sign-up.',
+  pitch: 'One audit for classic SEO and for GEO: whether ChatGPT, Claude and Perplexity can read, trust and cite your pages.',
   urlLabel: 'Website address',
   urlPlaceholder: 'yourdomain.com',
   device: 'Device',
@@ -129,7 +128,7 @@ const en = {
   metaTitle: 'seogeo: see your site the way AI crawlers see it',
   metaDesc: 'Open-source SEO + GEO audit. Find out what ChatGPT, Claude and Perplexity can actually read on your site.',
   seoTitle: 'Free SEO and GEO audit for AI crawlers | seogeo',
-  seoDesc: 'Free, open-source SEO and GEO audit. See what GPTBot, ClaudeBot and PerplexityBot read on your site and whether ChatGPT, Claude and Perplexity can cite it.',
+  seoDesc: 'Free SEO and GEO audit. See what GPTBot, ClaudeBot and PerplexityBot read on your site and whether ChatGPT, Claude and Perplexity can cite it.',
   faqTitle: 'Frequently asked questions',
   faq: [
     { q: 'What is GEO (generative engine optimization)?', a: 'GEO is making your pages readable, trustworthy and quotable for AI answer engines such as ChatGPT, Claude and Perplexity. It sits next to classic SEO: crawl access for AI bots, content that survives without JavaScript, clear structure and cited facts.' },
@@ -179,7 +178,6 @@ const en = {
 
 const tr: typeof en = {
   tagline: 'SEO + GEO denetimi',
-  heroKicker: 'Açık kaynak · üyelik yok',
   heroA: 'Sitenizi',
   heroB1: '',
   heroHl: 'yapay zekâ botlarının',
@@ -223,7 +221,7 @@ const tr: typeof en = {
   groupsTitleA: 'Tüm kontroller.',
   groupsTitleB: 'Gruplu, çözümleriyle.',
   fixesKicker: 'Buradan başlayın',
-  pitch: 'Klasik SEO ve GEO için tek denetim: ChatGPT, Claude ve Perplexity sayfalarınızı okuyabiliyor, güvenebiliyor ve kaynak gösterebiliyor mu? Açık kaynak. Üyelik yok.',
+  pitch: 'Klasik SEO ve GEO için tek denetim: ChatGPT, Claude ve Perplexity sayfalarınızı okuyabiliyor, güvenebiliyor ve kaynak gösterebiliyor mu?',
   urlLabel: 'Web sitesi adresi',
   urlPlaceholder: 'siteadiniz.com',
   device: 'Cihaz',
@@ -306,7 +304,7 @@ const tr: typeof en = {
   metaTitle: 'seogeo: sitenizi yapay zekâ botlarının gözünden görün',
   metaDesc: 'Açık kaynak SEO + GEO denetimi. ChatGPT, Claude ve Perplexity sitenizde gerçekte neyi okuyabiliyor, görün.',
   seoTitle: 'Ücretsiz SEO ve GEO analizi: yapay zekâ botları | seogeo',
-  seoDesc: 'Ücretsiz, açık kaynak SEO ve GEO analizi. GPTBot, ClaudeBot ve PerplexityBot sitenizde neyi okuyor, ChatGPT ve Claude sizi kaynak gösterebilir mi, görün.',
+  seoDesc: 'Ücretsiz SEO ve GEO analizi. GPTBot, ClaudeBot ve PerplexityBot sitenizde neyi okuyor, ChatGPT ve Claude sizi kaynak gösterebilir mi, görün.',
   faqTitle: 'Sık sorulan sorular',
   faq: [
     { q: 'GEO (üretken motor optimizasyonu) nedir?', a: 'GEO, sayfalarınızı ChatGPT, Claude ve Perplexity gibi yapay zekâ cevap motorlarının okuyabileceği, güvenebileceği ve alıntılayabileceği hâle getirmektir. Klasik SEO’nun yanında durur: yapay zekâ botlarına tarama izni, JavaScript olmadan görünen içerik, net yapı ve kaynaklı bilgiler.' },

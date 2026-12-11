@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AuditForm } from '@/components/AuditForm';
 import { GithubPill } from '@/components/GithubPill';
 import { Shell } from '@/components/Shell';
-import { Hl, Icon, Kicker } from '@/components/ui';
+import { Hl, Icon } from '@/components/ui';
 import { trTitle } from '@/lib/checks-tr';
 import { getDict } from '@/lib/i18n';
 import { getLang } from '@/lib/lang';
@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const lang = await getLang((await searchParams).lang);
   const t = getDict(lang);
   const url = homePath(lang);
-  const image = `/opengraph-image${lang === 'en' ? '?lang=en' : ''}`;
+  const image = `/opengraph-image?v=2&lang=${lang}`;
   return {
     title: { absolute: t.seoTitle },
     description: t.seoDesc,
@@ -39,7 +39,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       {
         '@type': 'WebApplication', '@id': `${SITE_URL}/#app`, name: 'seogeo', url: SITE_URL,
         description: t.seoDesc, applicationCategory: 'SEOApplication', operatingSystem: 'Web',
-        inLanguage: ['tr', 'en'], isAccessibleForFree: true, image: `${SITE_URL}/opengraph-image`,
+        inLanguage: ['tr', 'en'], isAccessibleForFree: true, image: `${SITE_URL}/opengraph-image?v=2&lang=${lang}`,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         author: { '@id': `${SITE_URL}/#publisher` }, publisher: { '@id': `${SITE_URL}/#publisher` },
       },
@@ -74,7 +74,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <div className="home-grid">
           <div className="home-copy">
             <GithubPill lang={lang} t={t} />
-            <Kicker>{t.heroKicker}</Kicker>
             <h1 id="hero-h">
               {t.heroA}{' '}
               <span className="mute">{t.heroB1 && <>{t.heroB1} </>}<span className="ink"><Hl>{t.heroHl}</Hl></span> {t.heroB2}</span>
